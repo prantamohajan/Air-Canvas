@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+
+          <head>
+                    <meta charset="UTF-8">
+                    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                    <title>Air Canvas — Draw With Your Hand</title>
+                    <link rel="preconnect" href="https://fonts.googleapis.com">
+                    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+                    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;0,700;1,500&family=Space+Mono:wght@400;700&display=swap"
+                              rel="stylesheet">
+                    <style>
+                              :root {
+                                        --bg: #f7f3ec;
+                                        --panel: #ffffff;
+                                        --line: #e5ddcd;
+                                        --ink: #211d18;
+                                        --ink-dim: #746c5e;
+                                        --ink-faint: #a89f8d;
+                                        --green: #22c55e;
+                                        --red: #ef4444;
+                                        --blue: #2563eb;
+                                        --yellow: #eab308;
+                                        --pink: #ec4899;
+                                        --font-display: 'Fraunces', serif;
+                                        --font-mono: 'Space Mono', monospace;
+                              }
+
+                              * {
+                                        box-sizing: border-box;
+                              }
+
+                              html,
+                              body {
+                                        margin: 0;
+                                        background: var(--bg);
+                                        color: var(--ink);
+                                        font-family: var(--font-mono);
+                              }
+
+                              body {
+                                        min-height: 100vh;
+                                        padding: 30px 24px 44px;
+                              }
+
+                              .wrap {
+                                        max-width: 1140px;
+                                        margin: 0 auto;
+                              }
+
+                              header {
+                                        display: flex;
+                                        justify-content: space-between;
+                                        align-items: flex-end;
+                                        flex-wrap: wrap;
+                                        gap: 10px 24px;
+                                        margin-bottom: 22px;
+                              }
+
+                              header h1 {
+                                        font-family: var(--font-display);
+                                        font-weight: 700;
+                                        font-style: italic;
+                                        font-size: 32px;
+                                        margin: 0 0 4px;
+                                        letter-spacing: -0.01em;
+                              }
+
+                              header p {
+                                        margin: 0;
+                                        font-size: 12.5px;
+                                        color: var(--ink-dim);
+                                        max-width: 44ch;
+                              }
+
+                              .hand-status {
+                                        display: inline-flex;
+                                        align-items: center;
+                                        gap: 8px;
+                                        font-size: 11.5px;
+                                        color: var(--ink-dim);
+                                        border: 1px solid var(--line);
+                                        border-radius: 999px;
+                                        padding: 6px 12px 6px 10px;
+                                        background: var(--panel);
+                              }
+
+                              .hand-dot {
+                                        width: 8px;
+                                        height: 8px;
+                                        border-radius: 50%;
+                                        background: var(--ink-faint);
+                                        transition: background 0.2s ease;
+                              }
+
+                              .hand-dot.on {
+                                        background: var(--green);
+                              }
+
+                              main {
+                                        display: grid;
+                                        grid-template-columns: minmax(0, 1.7fr) minmax(270px, 1fr);
+                                        gap: 18px;
+                                        align-items: start;
+                              }
+
+                              .feed {
+                                        background: #000;
+                                        border: 1px solid var(--line);
+                                        border-radius: 14px;
+                                        overflow: hidden;
+                                        aspect-ratio: 4 / 3;
+                              }
+
+                              .feed img {
+                                        width: 100%;
+                                        height: 100%;
+                                        object-fit: cover;
+                                        display: block;
+                              }
+
+                              .side {
+                                        display: flex;
+                                        flex-direction: column;
+                                        gap: 14px;
+                              }
+
+                              .panel {
+                                        background: var(--panel);
+                                        border: 1px solid var(--line);
+                                        border-radius: 10px;
+                                        padding: 16px;
+                              }
+
+                              .panel h2 {
+                                        font-family: var(--font-display);
+                                        font-style: italic;
+                                        font-weight: 600;
+                                        font-size: 16px;
+                                        margin: 0 0 12px;
+                              }
+
+                              .current-tool {
+                                        display: flex;
+                                        align-items: center;
+                                        gap: 10px;
+                                        margin-bottom: 14px;
+                              }
+
+                              .swatch-lg {
+                                        width: 30px;
+                                        height: 30px;
+                                        border-radius: 50%;
+                                        border: 2px solid var(--line);
+                              }
+
+                              .current-tool .meta {
+                                        font-size: 12.5px;
+                                        line-height: 1.5;
+                              }
+
+                              .current-tool .meta .name {
+                                        color: var(--ink);
+                                        font-weight: 700;
+                              }
+
+                              .current-tool .meta .size {
+                                        color: var(--ink-dim);
+                              }
+
+                              .swatches {
+                                        display: flex;
+                                        gap: 8px;
+                                        margin-bottom: 12px;
+                              }
+
+                              .swatch-btn {
+                                        width: 30px;
+                                        height: 30px;
+                                        border-radius: 50%;
+                                        border: 2px solid transparent;
+                                        cursor: pointer;
+                                        padding: 0;
+                              }
+
+                              .swatch-btn.active {
+                                        border-color: var(--ink);
+                              }
+
+                              .thickness-row {
+                                        display: flex;
+                                        align-items: center;
+                                        gap: 10px;
+                                        font-size: 12.5px;
+                                        color: var(--ink-dim);
+                                        margin-bottom: 12px;
+                              }
+
+                              .thickness-row input[type="range"] {
+                                        flex: 1;
+                                        accent-color: var(--ink);
+                              }
+
+                              .toggle-row {
+                                        display: flex;
+                                        gap: 8px;
+                                        margin-bottom: 4px;
+                              }
+
+                              .action-btn {
+                                        flex: 1;
+                                        font-family: var(--font-mono);
+                                        font-size: 12px;
+                                        padding: 10px 8px;
+                                        border-radius: 8px;
+                                        border: 1px solid var(--line);
+                                        background: var(--bg);
+                                        color: var(--ink);
+                                        cursor: pointer;
+                                        transition: border-color 0.15s ease;
+                              }
+
+                              .action-btn:hover {
+                                        border-color: var(--ink-faint);
+                              }
+
+                              .action-btn.active {
+                                        background: var(--ink);
+                                        color: var(--panel);
+                                        border-color: var(--ink);
+                              }
+
+                              .stack-actions {
+                                        display: flex;
+                                        flex-direction: column;
+                                        gap: 8px;
+                              }
+
+                              .note {
+                                        font-size: 12px;
+                                        line-height: 1.7;
+                                        color: var(--ink-dim);
+                              }
+
+                              .note strong {
+                                        color: var(--ink);
+                              }
+
+                              .gesture-list {
+                                        margin: 0;
+                                        padding: 0;
+                                        list-style: none;
+                                        font-size: 12px;
+                                        color: var(--ink-dim);
+                                        display: flex;
+                                        flex-direction: column;
+                                        gap: 6px;
+                              }
+
+                              .gesture-list li span {
+                                        color: var(--ink);
+                                        font-weight: 700;
+                              }
+
+                              .toast {
+                                        margin-top: 8px;
+                                        font-size: 11px;
+                                        color: var(--ink-faint);
+                                        min-height: 14px;
+                              }
+
+                              @media (max-width: 760px) {
+                                        main {
+                                                  grid-template-columns: 1fr;
+                                        }
+                              }
+                    </style>
+          </head>
+
+          <body>
+                    <div class="wrap">
+                              <header>
+                                        <div>
+                                                  <h1>Air Canvas</h1>
+                                                  <p>Draw in the air. Your webcam tracks your hand — no mouse, no
+                                                            stylus.</p>
+                                        </div>
+                                        <div class="hand-status"><span class="hand-dot" id="handDot"></span><span
+                                                            id="handLabel">No hand detected</span></div>
+                              </header>
+
+                              <main>
+                                        <div class="feed">
+                                                  <img src="/video_feed" alt="Live air canvas feed">
+                                        </div>
+
+                                        <div class="side">
+                                                  <div class="panel">
+                                                            <h2>Current tool</h2>
+                                                            <div class="current-tool">
+                                                                      <div class="swatch-lg" id="currentSwatch"></div>
+                                                                      <div class="meta">
+                                                                                <div class="name" id="currentColorName">
+                                                                                          Green</div>
+                                                                                <div class="size" id="currentSize">Brush
+                                                                                          size 5</div>
+                                                                      </div>
+                                                            </div>
+
+                                                            <div class="swatches">
+                                                                      <button class="swatch-btn active"
+                                                                                style="background:var(--green)"
+                                                                                data-idx="0" data-name="Green"></button>
+                                                                      <button class="swatch-btn"
+                                                                                style="background:var(--red)"
+                                                                                data-idx="1" data-name="Red"></button>
+                                                                      <button class="swatch-btn"
+                                                                                style="background:var(--blue)"
+                                                                                data-idx="2" data-name="Blue"></button>
+                                                                      <button class="swatch-btn"
+                                                                                style="background:var(--yellow)"
+                                                                                data-idx="3"
+                                                                                data-name="Yellow"></button>
+                                                                      <button class="swatch-btn"
+                                                                                style="background:var(--pink)"
+                                                                                data-idx="4" data-name="Pink"></button>
+                                                            </div>
+
+                                                            <div class="thickness-row">
+                                                                      <span>Size</span>
+                                                                      <input type="range" id="thicknessSlider" min="1"
+                                                                                max="30" value="5">
+                                                                      <span id="thicknessValue">5</span>
+                                                            </div>
+
+                                                            <div class="toggle-row">
+                                                                      <button class="action-btn"
+                                                                                id="eraserBtn">Eraser</button>
+                                                            </div>
+                                                  </div>
+
+                                                  <div class="panel">
+                                                            <h2>Canvas</h2>
+                                                            <div class="stack-actions">
+                                                                      <button class="action-btn" id="clearBtn">Clear
+                                                                                canvas</button>
+                                                                      <button class="action-btn"
+                                                                                id="downloadBtn">Download
+                                                                                drawing</button>
+                                                            </div>
+                                                            <div class="toast" id="toast"></div>
+                                                  </div>
+
+                                                  <div class="panel">
+                                                            <h2>Gestures</h2>
+                                                            <ul class="gesture-list">
+                                                                      <li><span>Index finger up</span> — draw</li>
+                                                                      <li><span>Index + middle up</span> — pause drawing
+                                                                      </li>
+                                                                      <li><span>Hover the top bar</span> — pick a color,
+                                                                                resize, erase</li>
+                                                            </ul>
+                                                  </div>
+                                        </div>
+                              </main>
+                    </div>
+
+                    <script>
+                              const colorVars = { Green: 'var(--green)', Red: 'var(--red)', Blue: 'var(--blue)', Yellow: 'var(--yellow)', Pink: 'var(--pink)' };
+                              const toast = document.getElementById('toast');
+                              const eraserBtn = document.getElementById('eraserBtn');
+
+                              function showToast(msg) {
+                                        toast.textContent = msg;
+                                        setTimeout(() => { if (toast.textContent === msg) toast.textContent = ''; }, 2500);
+                              }
+
+                              document.querySelectorAll('.swatch-btn').forEach(btn => {
+                                        btn.addEventListener('click', () => {
+                                                  const idx = btn.dataset.idx;
+                                                  fetch(`/set_color/${idx}`, { method: 'POST' })
+                                                            .then(res => res.json())
+                                                            .then(data => {
+                                                                      if (data.status !== 'success') return;
+                                                                      document.querySelectorAll('.swatch-btn').forEach(b => b.classList.remove('active'));
+                                                                      btn.classList.add('active');
+                                                                      eraserBtn.classList.remove('active');
+                                                            });
+                                        });
+                              });
+
+                              document.getElementById('thicknessSlider').addEventListener('input', (e) => {
+                                        document.getElementById('thicknessValue').textContent = e.target.value;
+                              });
+
+                              document.getElementById('thicknessSlider').addEventListener('change', (e) => {
+                                        fetch('/set_thickness', {
+                                                  method: 'POST',
+                                                  headers: { 'Content-Type': 'application/json' },
+                                                  body: JSON.stringify({ thickness: parseInt(e.target.value, 10) })
+                                        });
+                              });
+
+                              eraserBtn.addEventListener('click', () => {
+                                        const enabling = !eraserBtn.classList.contains('active');
+                                        fetch('/set_eraser', {
+                                                  method: 'POST',
+                                                  headers: { 'Content-Type': 'application/json' },
+                                                  body: JSON.stringify({ enabled: enabling })
+                                        }).then(res => res.json()).then(data => {
+                                                  if (data.status !== 'success') return;
+                                                  eraserBtn.classList.toggle('active', enabling);
+                                        });
+                              });
+
+                              document.getElementById('clearBtn').addEventListener('click', () => {
+                                        fetch('/clear', { method: 'POST' })
+                                                  .then(res => res.json())
+                                                  .then(() => showToast('Canvas cleared'));
+                              });
+
+                              document.getElementById('downloadBtn').addEventListener('click', () => {
+                                        window.location.href = '/download';
+                              });
+
+                              function poll() {
+                                        fetch('/status')
+                                                  .then(res => res.json())
+                                                  .then(data => {
+                                                            document.getElementById('handDot').classList.toggle('on', data.hand_detected);
+                                                            document.getElementById('handLabel').textContent = data.hand_detected ? 'Hand detected' : 'No hand detected';
+                                                            document.getElementById('currentColorName').textContent = data.eraser_mode ? 'Eraser' : data.color;
+                                                            document.getElementById('currentSize').textContent = `Brush size ${data.thickness}`;
+                                                            document.getElementById('currentSwatch').style.background = data.eraser_mode ? '#ffffff' : (colorVars[data.color] || '#000');
+                                                            document.getElementById('currentSwatch').style.borderColor = data.eraser_mode ? 'var(--line)' : 'transparent';
+                                                  })
+                                                  .catch(() => { });
+                              }
+
+                              poll();
+                              setInterval(poll, 1000);
+                    </script>
+          </body>
+
+</html>
