@@ -2,9 +2,11 @@
 
 Draw in the air using just your hand — no mouse, no stylus. A real-time computer vision app that tracks your index finger through a webcam and lets you draw, erase, and switch colors using hand gestures, now served as a live web dashboard.
 
-## Demo
+## Demo (Youtube video link)
 
-*(Add a screenshot or GIF of the app in action here)*
+[youtu.be/fH6DUrQvNqo?si=Pzc62rZhcYjjC4vh](https://youtu.be/fH6DUrQvNqo?si=Pzc62rZhcYjjC4vh)
+
+
 
 ## Features
 
@@ -42,16 +44,16 @@ Then open `http://localhost:5002`. The hand landmark model downloads automatical
 
 ### Controls
 
-| Gesture / Button | Action |
-|---|---|
-| Index finger up | Draw |
-| Index + middle finger up | Pause drawing |
-| Hover hand over the in-frame top bar | Pick a color, resize, erase (as before) |
-| Color dot in the side panel | Pick a color with the mouse instead |
-| Size slider in the side panel | Adjust brush thickness with the mouse |
-| "Eraser" button | Toggle eraser mode |
-| "Clear canvas" button | Wipe the canvas |
-| "Download drawing" button | Save the current drawing as a PNG (white background) |
+| Gesture / Button                     | Action                                               |
+| ------------------------------------ | ---------------------------------------------------- |
+| Index finger up                      | Draw                                                 |
+| Index + middle finger up             | Pause drawing                                        |
+| Hover hand over the in-frame top bar | Pick a color, resize, erase (as before)              |
+| Color dot in the side panel          | Pick a color with the mouse instead                  |
+| Size slider in the side panel        | Adjust brush thickness with the mouse                |
+| "Eraser" button                      | Toggle eraser mode                                   |
+| "Clear canvas" button                | Wipe the canvas                                      |
+| "Download drawing" button            | Save the current drawing as a PNG (white background) |
 
 ## How It Works
 
